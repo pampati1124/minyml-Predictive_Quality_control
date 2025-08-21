@@ -1,0 +1,47 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "4200:4200"
+    depends_on:
+      - backend
+    environment:
+      - API_BASE_URL=http://localhost:5000
+    networks:
+      - intelliinspect-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    depends_on:
+      - ml-service
+    environment:
+      - ML_SERVICE_URL=http://ml-service:8000
+      - ASPNETCORE_ENVIRONMENT=Development
+    volumes:
+      - .:/data
+    networks:
+      - intelliinspect-network
+
+  ml-service:
+    build:
+      context: ./ml-service
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONPATH=/app
+    volumes:
+      - ./ml-service:/app
+      - .:/data
+    networks:
+      - intelliinspect-network
+
+networks:
+  intelliinspect-network:
+    driver: bridge
